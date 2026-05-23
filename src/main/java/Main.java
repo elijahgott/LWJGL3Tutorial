@@ -1,5 +1,9 @@
+import engine.graphics.Mesh;
+import engine.graphics.Renderer;
+import engine.graphics.Vertex;
 import engine.io.Input;
 import engine.io.Window;
+import engine.maths.Vector3f;
 import org.lwjgl.glfw.GLFW;
 
 public class Main implements Runnable {
@@ -8,17 +12,31 @@ public class Main implements Runnable {
     public Window window;
     public final int WIDTH = 1280, HEIGHT = 720;
 
+    public Renderer renderer;
+
+    public Mesh mesh = new Mesh(new Vertex[]{
+            new Vertex(new Vector3f(-0.5f, 0.5f, 0.0f)), // top left
+            new Vertex(new Vector3f(0.5f, 0.5f, 0.0f)), // top right
+            new Vertex(new Vector3f(0.5f, -0.5f, 0.0f)), // bottom right
+            new Vertex(new Vector3f(-0.5f, -0.5f, 0.0f)), // bottom left
+    }, new int[]{
+            0, 1, 2,
+            0, 2, 3
+    });
+
     public void start(){
         game = new Thread(this, "game");
         game.start();
     }
 
     public void init(){
-        // set up game objects
-        System.out.println("init game");
         window = new Window(WIDTH, HEIGHT, "Game");
-        window.setBackgroundColor(1.0F,  1.0F, 1.0F);
+        window.setBackgroundColor(0.25F,  0.0F, 0.0F);
         window.create();
+
+        renderer = new Renderer();
+
+        mesh.create();
     }
 
     public void run(){
@@ -35,7 +53,6 @@ public class Main implements Runnable {
     }
 
     private void update(){
-//        System.out.println("update game");
         window.update();
 
         // close on ESC
@@ -56,7 +73,7 @@ public class Main implements Runnable {
     }
 
     private void render(){
-//        System.out.println("render game");
+        renderer.renderMesh(mesh);
         window.render();
     }
 

@@ -1,18 +1,17 @@
 package engine.io;
 
-import org.lwjgl.glfw.GLFW;
-import org.lwjgl.glfw.GLFWCursorPosCallback;
-import org.lwjgl.glfw.GLFWKeyCallback;
-import org.lwjgl.glfw.GLFWMouseButtonCallback;
+import org.lwjgl.glfw.*;
 
 public class Input {
     private static boolean[] keys = new boolean[GLFW.GLFW_KEY_LAST];
     private static boolean[] mouseButtons = new boolean[GLFW.GLFW_MOUSE_BUTTON_LAST];
     private static double mouseX, mouseY;
+    private static double scrollX, scrollY;
 
     private GLFWKeyCallback keyCallback;
     private GLFWCursorPosCallback cursorPosCallback;
     private GLFWMouseButtonCallback mouseButtonCallback;
+    private GLFWScrollCallback scrollCallback;
 
     public Input(){
         keyCallback = new GLFWKeyCallback() {
@@ -36,6 +35,14 @@ public class Input {
                 mouseButtons[button] = (action != GLFW.GLFW_RELEASE);
             }
         };
+
+        scrollCallback = new GLFWScrollCallback() {
+            @Override
+            public void invoke(long window, double offsetX, double offsetY) {
+                scrollX += offsetX;
+                scrollY += offsetY;
+            }
+        };
     }
 
     public static boolean isKeyDown(int key){
@@ -50,6 +57,7 @@ public class Input {
         keyCallback.free();
         cursorPosCallback.free();
         mouseButtonCallback.free();
+        scrollCallback.free();
     }
 
     public double getMouseX() {
@@ -58,6 +66,14 @@ public class Input {
 
     public double getMouseY() {
         return mouseY;
+    }
+
+    public double getScrollX() {
+        return scrollX;
+    }
+
+    public double getScrollY() {
+        return scrollY;
     }
 
     public GLFWKeyCallback getKeyCallback() {
@@ -70,5 +86,9 @@ public class Input {
 
     public GLFWMouseButtonCallback getMouseButtonCallback() {
         return mouseButtonCallback;
+    }
+
+    public GLFWScrollCallback getScrollCallback() {
+        return scrollCallback;
     }
 }

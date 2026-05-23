@@ -1,5 +1,6 @@
 package engine.io;
 
+import engine.maths.Vector3f;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWVidMode;
 import org.lwjgl.glfw.GLFWWindowSizeCallback;
@@ -16,9 +17,7 @@ public class Window {
     public Input input;
 
     // opengl colors
-    private float backgroundRed;
-    private float backgroundGreen;
-    private float backgroundBlue;
+    private Vector3f backgroundColor = new  Vector3f(0.0f, 0.0f, 0.0f);
 
     // window callback
     private GLFWWindowSizeCallback windowSizeCallback;
@@ -56,6 +55,9 @@ public class Window {
         GLFW.glfwMakeContextCurrent(window); // glfw edits window
         GL.createCapabilities();
 
+        // depth test for 3d
+        GL11.glEnable(GL11.GL_DEPTH_TEST);
+
         createCallbacks();
 
         GLFW.glfwShowWindow(window);
@@ -79,6 +81,7 @@ public class Window {
         GLFW.glfwSetKeyCallback(window, input.getKeyCallback());
         GLFW.glfwSetCursorPosCallback(window, input.getCursorPosCallback());
         GLFW.glfwSetMouseButtonCallback(window, input.getMouseButtonCallback());
+        GLFW.glfwSetScrollCallback(window, input.getScrollCallback());
         GLFW.glfwSetWindowSizeCallback(window, windowSizeCallback);
     }
 
@@ -89,8 +92,8 @@ public class Window {
         }
 
         // background color
-        GL11.glClearColor(backgroundRed, backgroundGreen, backgroundBlue, 1.0F);
-        GL11.glClear(GL11.GL_COLOR_BUFFER_BIT);
+        GL11.glClearColor(backgroundColor.getX(), backgroundColor.getY(), backgroundColor.getZ(), 1.0F);
+        GL11.glClear(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT);
 
         GLFW.glfwPollEvents(); // get all callbacks connected to window
 
@@ -113,6 +116,7 @@ public class Window {
 
     public void destroy(){
         input.destroy();
+        windowSizeCallback.free();
         GLFW.glfwWindowShouldClose(window);
         GLFW.glfwDestroyWindow(window);
         GLFW.glfwTerminate();
@@ -123,9 +127,7 @@ public class Window {
     }
 
     public void setBackgroundColor(float red, float green, float blue){
-        backgroundRed = red;
-        backgroundGreen = green;
-        backgroundBlue = blue;
+        backgroundColor.set(red, green, blue);
     }
 
     public String getTitle() {
